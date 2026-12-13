@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuno Rissanen</title>
+<meta name="claude:search" content="A minimal portfolio website for an industrial designer. Visitors browse project categories, open individual projects, scan an A to Z index with image previews, and read about and contact pages. White page, black Helvetica type, stacked text navigation in a left column, quiet fade-in animations.">
+<meta name="description" content="Nuno Rissanen, industrial designer, Helsinki. Projects, index, contact and about.">
+<style>
+/*
+  v2: a quiet, catalogue-like studio site.
+  Logic: name at top, plain stacked navigation, then one view at a time:
+  Projects (categories) > category (list of projects) > project.
+  Index = flat A to Z list of every project and client. Contact and About are plain pages.
+  Edit content in the DATA block in the script at the bottom.
+*/
+:root{
+  --bg:#ffffff;
+  --ink:#111111;
+  --muted:#8a8a8a;
+  --line:#e6e6e6;
+  --ph:#f1f1ef;
+  --ph-2:#dcdcd8;
+  --ph-3:#c4c4bf;
+  --font:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --pad:clamp(16px,3vw,36px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--muted)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1,h2,h3,h4,p{margin:0;font-size:inherit;font-weight:inherit}
+ul{list-style:none;margin:0;padding:0}
+img,svg{display:block;width:100%;height:auto}
+
+.site{display:grid;grid-template-columns:220px 1fr;gap:0 var(--pad);padding:var(--pad);min-height:100vh}
+.side{position:sticky;top:var(--pad);align-self:start}
+.brand{display:block;font-weight:700;margin-bottom:28px;line-height:1.3}
+.brand span{display:block;font-weight:400}
+.nav h2{font-weight:700;line-height:1.55}
+.nav .sub h2{font-weight:400}
+.nav .sub{margin-bottom:18px}
+.nav a[aria-current="page"]{color:var(--muted)}
+.nav .sub[hidden]{display:none}
+
+main{min-width:0;padding-top:0}
+main:focus{outline:none}
+.view{animation:rise .55s var(--ease) both}
+.view.out{animation:none;opacity:0;transform:translateY(-4px);transition:opacity .16s ease,transform .16s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Images fade in one by one as they scroll into view */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+
+/* Index: small image that follows the cursor */
+.peek{position:fixed;left:0;top:0;width:240px;pointer-events:none;z-index:10;opacity:0;transition:opacity .2s ease;will-change:transform}
+.peek.on{opacity:1}
+.peek svg,.peek img{box-shadow:0 6px 24px rgba(0,0,0,.08)}
+
+@media (prefers-reduced-motion:reduce){
+  .view,.view.out{animation:none;transition:none;transform:none}
+  .rv{opacity:1;transform:none;transition:none}
+}
+
+/* Home: one big image */
+.hero figure{margin:0}
+.hero figcaption{margin-top:8px;color:var(--muted)}
+
+/* Projects (categories) and category lists: image tiles with heading above */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:40px var(--pad)}
+.tile a{display:block}
+.tile h2{font-weight:700;margin-bottom:8px}
+.tile .pic{overflow:hidden;background:var(--ph)}
+.tile .pic svg{transition:transform .5s ease,opacity .3s ease}
+.tile a:hover .pic svg{transform:scale(1.03);opacity:.85}
+.tile a:hover{color:var(--ink)}
+.tile .yr{color:var(--muted);font-weight:400}
+
+/* Project page */
+.project h1{font-weight:700}
+.project .meta{color:var(--muted);margin:2px 0 22px}
+.project .text{max-width:62ch;margin:26px 0 30px}
+.project .text p+p{margin-top:1em}
+.project .pics{display:grid;gap:var(--pad);max-width:900px}
+.pager{display:flex;justify-content:space-between;margin-top:34px;max-width:900px;font-weight:700}
+
+/* Index: flat list in columns */
+.index{columns:4 200px;column-gap:var(--pad)}
+.index li{break-inside:avoid;line-height:1.55}
+.index .cat{color:var(--muted)}
+.index .group{margin-bottom:14px}
+.letter{font-weight:700}
+
+/* Contact / About */
+.plain{max-width:62ch}
+.plain h1{font-weight:700;margin-bottom:18px}
+.plain h4{margin-bottom:1.1em}
+.plain .block{margin-bottom:1.4em}
+.portrait{max-width:420px;margin-bottom:26px;background:var(--ph)}
+
+.ph-note{display:inline-block;font-size:12px;color:var(--muted);border:1px dashed var(--ph-3);padding:2px 6px;margin-top:6px}
+
+@media (max-width:760px){
+  .site{grid-template-columns:1fr}
+  .side{position:static;margin-bottom:30px}
+  .nav{display:flex;flex-wrap:wrap;gap:0 16px}
+  .nav .sub{flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 14px;margin-bottom:6px}
+  .brand{margin-bottom:16px}
+}
+</style>
+</head>
+<body>
+<div class="site">
+  <aside class="side">
+    <h1><a class="brand" href="#home">Nuno Rissanen<span>Industrial designer, Helsinki</span></a></h1>
+    <nav class="nav" aria-label="Site">
+      <div class="sub" id="catNav" hidden></div>
+      <h2><a href="#projects">Projects</a></h2>
+      <h2><a href="#index">Index</a></h2>
+      <h2><a href="#contact">Contact</a></h2>
+      <h2><a href="#about">About</a></h2>
+    </nav>
+  </aside>
+  <main id="main" tabindex="-1" aria-live="polite"></main>
+</div>
+
+<script>
+{
+/* ================= DATA: edit to update the site ================= */
+const CATEGORIES = [
+  {slug:"furniture", name:"Furniture"},
+  {slug:"lighting", name:"Lighting"},
+  {slug:"electronics", name:"Consumer electronics"},
+  {slug:"household", name:"Household"},
+  {slug:"tools", name:"Tools"},
+  {slug:"concepts", name:"Concepts"}
+];
+// cat = category slug, client = shown in Index, shape = placeholder drawing until real photos exist.
+// To use real photos, set images:["images/chair-1.jpg", ...] and they replace the drawing.
+const PROJECTS = [
+  {slug:"lounge-chair", title:"Lounge chair study", cat:"furniture", client:"Studio project", year:"2025", shape:"chair",
+   text:["One or two short paragraphs about the project: the brief, the idea and the result.","Second paragraph: materials, process, prototype or production partner."]},
+  {slug:"stacking-stool", title:"Stacking stool", cat:"furniture", client:"Concept", year:"2023", shape:"stool",
+   text:["Short project description goes here."]},
+  {slug:"table-lamp", title:"Table lamp", cat:"lighting", client:"Client name", year:"2025", shape:"lamp",
+   text:["Short project description goes here."]},
+  {slug:"portable-speaker", title:"Portable speaker", cat:"electronics", client:"Client name", year:"2024", shape:"speaker",
+   text:["Short project description goes here."]},
+  {slug:"kitchen-kettle", title:"Kitchen kettle", cat:"household", client:"Concept", year:"2024", shape:"kettle",
+   text:["Short project description goes here."]},
+  {slug:"hand-tool-grip", title:"Hand tool grip", cat:"tools", client:"Client name", year:"2023", shape:"tool",
+   text:["Short project description goes here."]},
+  {slug:"stool-concept", title:"Stool, early concept", cat:"concepts", client:"Personal", year:"2022", shape:"stool",
+   text:["Short project description goes here."]}
+];
+const HOME = {project:"lounge-chair"}; // the big image on the front page
+const CONTACT = [
+  ["Nuno Rissanen","Industrial designer","Helsinki, Finland"],
+  ['<a href="mailto:hello@example.com">hello@example.com</a>','+358 00 000 0000'],
+  ['<a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>','<a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>','<a href="https://www.behance.net/" target="_blank" rel="noopener">Behance</a>']
+];
+const ABOUT = [
+  "Nuno Rissanen is an industrial designer based in Helsinki, Finland. His work focuses on physical products that are simple to understand, honest about how they are made, and pleasant to hold, use and live with.",
+  "He moves between sketching, form studies, CAD and physical prototypes, and likes working close to materials and to the people who make things, so ideas survive the trip from concept to production.",
+  "Placeholder: education, studios or clients worked with, exhibitions and awards written as running text."
+];
+const PLACEHOLDER = true; // set to false once the content above is real
+/* ================================================================== */
+
+const SH = {
+  chair:'<path d="M110 120 Q110 90 140 90 H260 Q290 90 290 120 V170 H110Z" fill="var(--ph-2)"/><rect x="100" y="160" width="200" height="40" rx="20" fill="var(--ph-3)"/><path d="M128 200 L118 246 M272 200 L282 246" stroke="var(--ph-3)" stroke-width="8" stroke-linecap="round"/>',
+  lamp:'<path d="M150 120 Q200 40 250 120Z" fill="var(--ph-2)"/><ellipse cx="200" cy="120" rx="50" ry="9" fill="var(--ph-3)"/><rect x="195" y="122" width="10" height="110" rx="5" fill="var(--ph-3)"/><ellipse cx="200" cy="238" rx="54" ry="12" fill="var(--ph-2)" stroke="var(--ph-3)"/>',
+  speaker:'<rect x="110" y="90" width="180" height="150" rx="46" fill="var(--ph-2)"/><circle cx="200" cy="168" r="44" fill="var(--ph-3)"/><circle cx="200" cy="168" r="30" fill="var(--ph-2)"/><rect x="150" y="76" width="100" height="16" rx="8" fill="var(--ph-3)"/>',
+  kettle:'<path d="M130 230 Q120 130 200 110 Q280 130 270 230Z" fill="var(--ph-2)"/><path d="M270 150 Q320 150 300 210" fill="none" stroke="var(--ph-3)" stroke-width="12" stroke-linecap="round"/><path d="M135 170 L92 140" stroke="var(--ph-3)" stroke-width="10" stroke-linecap="round"/><rect x="126" y="224" width="148" height="16" rx="8" fill="var(--ph-3)"/>',
+  tool:'<g transform="rotate(-18 200 170)"><rect x="90" y="150" width="170" height="46" rx="23" fill="var(--ph-2)"/><rect x="250" y="164" width="80" height="18" rx="4" fill="var(--ph-3)"/></g>',
+  stool:'<ellipse cx="200" cy="120" rx="80" ry="22" fill="var(--ph-2)" stroke="var(--ph-3)"/><path d="M146 150 L130 244 M254 150 L270 244 M200 158 V248" stroke="var(--ph-3)" stroke-width="9" stroke-linecap="round"/>',
+  person:'<circle cx="200" cy="120" r="52" fill="var(--ph-2)"/><path d="M90 300 Q100 190 200 186 Q300 190 310 300Z" fill="var(--ph-2)"/>'
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const draw = (shape, label, h=300, variant=0) =>
+  `<svg viewBox="0 0 400 ${h}" role="img" aria-label="${esc(label)}"><rect width="400" height="${h}" fill="var(--ph)"/><g transform="translate(${variant*14} ${(h-300)/2})">${SH[shape]||''}</g></svg>`;
+const pic = (p, i=0) => p.images && p.images[i]
+  ? `<img src="${esc(p.images[i])}" alt="${esc(p.title)}" loading="lazy">`
+  : draw(p.shape, p.title + ' (placeholder image)', 300, i);
+const catName = slug => (CATEGORIES.find(c => c.slug === slug)||{}).name || '';
+const note = t => PLACEHOLDER ? `<span class="ph-note">${t}</span>` : '';
+
+const main = document.getElementById('main');
+const catNav = document.getElementById('catNav');
+catNav.innerHTML = CATEGORIES.map(c => `<h2><a href="#${c.slug}">${esc(c.name)}</a></h2>`).join('');
+
+const V = {
+  home(){
+    const p = PROJECTS.find(x => x.slug === HOME.project) || PROJECTS[0];
+    return `<section class="hero rv"><a href="#${p.slug}"><figure>${pic(p)}<figcaption>${esc(p.title)}, ${esc(p.year)}</figcaption></figure></a></section>`;
+  },
+  projects(){
+    return `<ul class="tiles">${CATEGORIES.map(c => {
+      const first = PROJECTS.find(p => p.cat === c.slug);
+      return `<li class="tile rv"><a href="#${c.slug}"><h2>${esc(c.name)}</h2><div class="pic">${first ? pic(first) : draw('', c.name)}</div></a></li>`;
+    }).join('')}</ul>`;
+  },
+  category(slug){
+    const list = PROJECTS.filter(p => p.cat === slug);
+    if (!catName(slug)) return V.notfound();
+    return `<ul class="tiles">${list.map(p =>
+      `<li class="tile rv"><a href="#${p.slug}"><h2>${esc(p.title)} <span class="yr">${esc(p.year)}</span></h2><div class="pic">${pic(p)}</div></a></li>`).join('')}</ul>`;
+  },
+  project(cat, slug){
+    const list = PROJECTS.filter(p => p.cat === cat);
+    const i = list.findIndex(p => p.slug === slug);
+    if (i < 0) return V.notfound();
+    const p = list[i], prev = list[(i-1+list.length)%list.length], next = list[(i+1)%list.length];
+    const n = p.images ? p.images.length : 2;
+    return `<article class="project"><h1>${esc(p.title)}</h1><p class="meta">${esc(p.client)}, ${esc(p.year)} / ${esc(catName(cat))}</p>
+      <div class="pics">${Array.from({length:n},(_,k)=>`<div class="rv">${pic(p,k)}</div>`).join('')}</div>
+      <div class="text">${p.text.map(t=>`<p>${esc(t)}</p>`).join('')}${note('Placeholder project')}</div>
+      ${list.length>1?`<nav class="pager" aria-label="Projects in ${esc(catName(cat))}"><a href="#${prev.slug}">Previous</a><a href="#${next.slug}">Next</a></nav>`:''}</article>`;
+  },
+  index(){
+    const rows = [];
+    PROJECTS.forEach(p => { rows.push({name:p.title, p}); if (p.client && !/^(concept|personal|studio project|client name)$/i.test(p.client)) rows.push({name:p.client, p}); });
+    rows.sort((a,b) => a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
+    const groups = {};
+    for (const r of rows) (groups[r.name[0].toUpperCase()] ||= []).push(r);
+    return `<ul class="index">${Object.entries(groups).map(([L,g]) => `<li class="group"><p class="letter">${esc(L)}</p><ul>${g.map(r =>
+      `<li><a href="#${r.p.slug}" data-peek="${esc(r.p.slug)}">${esc(r.name)}</a> <span class="cat">${esc(catName(r.p.cat))}</span></li>`).join('')}</ul></li>`).join('')}</ul>`;
+  },
+  contact(){
+    return `<section class="plain">${CONTACT.map(b=>`<div class="block">${b.map(l=>`<p>${l}</p>`).join('')}</div>`).join('')}${note('Placeholder email, phone and profile links')}</section>`;
+  },
+  about(){
+    return `<section class="plain"><div class="portrait">${draw('person','Portrait of Nuno Rissanen (placeholder)',300)}</div>${ABOUT.map(t=>`<h4>${esc(t)}</h4>`).join('')}${note('Placeholder portrait and text')}</section>`;
+  },
+  notfound(){ return `<p>Page not found. <a href="#projects">Back to projects</a></p>`; }
+};
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let first = true;
+
+/* Reveal images as they enter the viewport, staggered when several arrive together */
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  let k = 0;
+  for (const en of entries) if (en.isIntersecting){
+    en.target.style.setProperty('--d', (k++ * 110) + 'ms');
+    en.target.classList.add('in'); io.unobserve(en.target);
+  }
+}, {rootMargin:'0px 0px -6% 0px'}) : null;
+function reveal(){
+  main.querySelectorAll('.rv').forEach(el => (io && !reduce.matches) ? io.observe(el) : el.classList.add('in'));
+}
+
+/* Index preview that follows the cursor (mouse/trackpad only) */
+const peek = document.createElement('div');
+peek.className = 'peek'; peek.setAttribute('aria-hidden','true');
+document.body.appendChild(peek);
+let mx = 0, my = 0, px = 0, py = 0, raf = 0, current = '';
+const fine = matchMedia('(hover: hover) and (pointer: fine)');
+function tick(){
+  const k = reduce.matches ? 1 : .18;
+  px += (mx - px) * k; py += (my - py) * k;
+  peek.style.transform = `translate(${px + 18}px, ${py + 18}px)`;
+  raf = (Math.abs(mx-px) + Math.abs(my-py) > .3) ? requestAnimationFrame(tick) : 0;
+}
+main.addEventListener('mousemove', e => {
+  if (!fine.matches) return;
+  mx = e.clientX; my = e.clientY;
+  const w = 240; if (mx + w + 30 > innerWidth) mx = innerWidth - w - 30;
+  if (!raf) raf = requestAnimationFrame(tick);
+});
+main.addEventListener('mouseover', e => {
+  const a = e.target.closest('a[data-peek]');
+  if (!a || !fine.matches) return;
+  if (a.dataset.peek !== current){
+    const p = PROJECTS.find(x => x.slug === a.dataset.peek);
+    if (p){ peek.innerHTML = pic(p); current = p.slug; }
+  }
+  if (!peek.classList.contains('on')){ px = mx = e.clientX; py = my = e.clientY; tick(); }
+  peek.classList.add('on');
+});
+main.addEventListener('mouseout', e => {
+  const a = e.target.closest('a[data-peek]');
+  if (a && !a.contains(e.relatedTarget)) peek.classList.remove('on');
+});
+
+function route(){
+  const old = main.firstElementChild;
+  peek.classList.remove('on');
+  if (!first && old && !reduce.matches){
+    old.classList.add('out');
+    clearTimeout(route.t); route.t = setTimeout(render, 160);
+  } else render();
+  first = false;
+}
+function render(){
+  // Plain #name routes: #projects, #index, #contact, #about, #<category>, #<project>
+  const t = decodeURIComponent(location.hash.slice(1));
+  const proj = PROJECTS.find(p => p.slug === t);
+  const isCat = !!catName(t);
+  let html, title = 'Nuno Rissanen', here = '#' + t;
+  const inProjects = t === 'projects' || isCat || !!proj;
+  if (!t || t === 'home'){ html = V.home(); here = '#home'; }
+  else if (t === 'projects'){ html = V.projects(); title = 'Projects'; }
+  else if (isCat){ html = V.category(t); title = catName(t); }
+  else if (proj){ html = V.project(proj.cat, proj.slug); title = proj.title; here = '#' + proj.cat; }
+  else if (['index','contact','about'].includes(t)){ html = V[t](); title = t[0].toUpperCase() + t.slice(1); }
+  else html = V.notfound();
+
+  main.innerHTML = `<div class="view">${html}</div>`;
+  reveal();
+  document.title = title === 'Nuno Rissanen' ? title : `${title} | Nuno Rissanen`;
+  catNav.hidden = !inProjects;
+  document.querySelectorAll('.nav a').forEach(a => {
+    const h = a.getAttribute('href');
+    const on = h === here && h !== '#home';
+    on ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current');
+  });
+  window.scrollTo(0,0);
+  if (t && t !== 'home') main.focus({preventScroll:true});
+}
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
