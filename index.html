@@ -157,16 +157,16 @@ const CATEGORIES = [
 // cat = category slug, client = shown in Index, shape = placeholder drawing until real photos exist.
 // To use real photos, set images:["images/chair-1.jpg", ...] and they replace the drawing.
 const PROJECTS = [
-  {slug:"nikon-soft-release", title:"Soft release button for Nikon (AR-1)", cat:"photography", client:"Kamerastore", year:"2024", real:true,
+  {slug:"nikon-soft-release", title:"Soft release button for Nikon (AR-1)", cat:"photography", client:"Own product", year:"2024", real:true,
    images:["images/nikon-soft-release/01-colours.jpg","images/nikon-soft-release/02-on-camera.jpg"],
-   text:["A CNC-machined, anodized aluminium version of Nikon's discontinued AR-1 soft release button for classic film cameras. I took it from market insight to production drawings in about two months, had a batch of a few hundred made by a CNC supplier, and sold the whole batch to the Helsinki camera retailer Kamerastore."],
-   facts:[["Role","Research, design, SolidWorks CAD, engineering drawings, production"],["Timeline","About two months, 2024"],["Materials","Anodized aircraft-grade aluminium, machined POM insert"],["Process","SLA prototypes, CNC machining, anodizing"],["Outcome","A batch of a few hundred units, sold in full to Kamerastore"]],
+   text:["A CNC-machined, anodized aluminium version of Nikon's discontinued AR-1 soft release button for classic film cameras. I took it from market insight to production drawings in about two months, had a batch of a few hundred made by a CNC supplier, and sold the whole batch to an online retailer."],
+   facts:[["Role","Research, design, SolidWorks CAD, engineering drawings, production"],["Timeline","About two months, 2024"],["Materials","Anodized aircraft-grade aluminium, machined POM insert"],["Process","SLA prototypes, CNC machining, anodizing"],["Outcome","A batch of a few hundred units, sold in full to an online retailer"]],
    sections:[
     {h:"The gap", p:["The AR-1 screws into the shutter button of mechanical Nikons. It raises and widens the press point, giving a softer, more controlled release and steadier shots at slow shutter speeds. Nikon no longer makes it. Originals are hard to find, expensive second hand and only ever came in black, and the cheap copies sold online are poorly made.","As a long-time Nikon shooter I knew the part well and saw room for a faithful, well-made replacement that also brought some colour to an old classic."]},
     {h:"Research", p:["The button had to fit a wide range of bodies: the Nikon F, F2, FE and FM, the S-series rangefinders and the Nikkormat line. These cameras use Nikon's own shutter-button thread rather than the common cable-release thread, and there was no reliable published spec. I took apart an old camera and measured the thread with a thread gauge, and that became the basis for the CAD model."]},
     {h:"Design", p:["I kept the original silhouette and outer dimensions so the button looks like it belongs on the camera. What changed is the finish: four anodized colours, black, silver, bronze and purple, which the original never offered.","The button is an assembly of two aluminium parts and a machined POM insert. The insert is what presses the camera's shutter button, and it also holds the two aluminium parts together through a tapered press fit. There is no glue or adhesive anywhere, so the fit tolerance on the taper is the most critical dimension in the drawings."]},
     {h:"Prototyping", p:["Two rounds of SLA 3D prints confirmed that the thread and the press-fit tolerance were right before any metal was cut. The CNC supplier then machined a metal prototype as the final check before production."]},
-    {h:"Production", p:["I modelled the whole product in SolidWorks and prepared the engineering drawings, with the thread and the taper fit called out as critical. Manufacturing was outsourced to a CNC supplier, and the parts were anodized in four colours. The finished batch of a few hundred units met the quality I was after and was sold in full to Kamerastore, where it is listed as an equivalent to the original AR-1."]},
+    {h:"Production", p:["I modelled the whole product in SolidWorks and prepared the engineering drawings, with the thread and the taper fit called out as critical. Manufacturing was outsourced to a CNC supplier, and the parts were anodized in four colours. The finished batch of a few hundred units met the quality I was after and was sold in full to an online retailer, where it is sold as an equivalent to the original AR-1."]},
     {h:"Looking back", p:["A larger batch would have roughly halved the unit cost, and a narrower colour range would have kept stock simpler. Those are the two things I would change in the next run."]}
    ],
    gallery:["images/nikon-soft-release/05-black.jpg","images/nikon-soft-release/03-silver.jpg","images/nikon-soft-release/04-bronze.jpg","images/nikon-soft-release/06-purple.jpg"],
@@ -256,7 +256,7 @@ const V = {
   },
   index(){
     const rows = [];
-    PROJECTS.forEach(p => { rows.push({name:p.title, p}); if (p.client && !/^(concept|personal|studio project|client name)$/i.test(p.client)) rows.push({name:p.client, p}); });
+    PROJECTS.forEach(p => { rows.push({name:p.title, p}); if (p.client && !/^(concept|personal|studio project|client name|own product)$/i.test(p.client)) rows.push({name:p.client, p}); });
     rows.sort((a,b) => a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
     const groups = {};
     for (const r of rows) (groups[r.name[0].toUpperCase()] ||= []).push(r);
