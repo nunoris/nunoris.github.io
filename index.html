@@ -69,6 +69,8 @@ main:focus{outline:none}
 /* Home: one big image */
 .hero figure{margin:0}
 .hero figcaption{margin-top:8px;color:var(--muted)}
+.hero img,.hero svg{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 2*var(--pad) - 30px);max-height:calc(100dvh - 2*var(--pad) - 30px)}
+@media (max-width:760px){.hero img,.hero svg{max-height:70vh}}
 
 /* Projects (categories) and category lists: image tiles with heading above */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:40px var(--pad)}
