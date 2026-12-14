@@ -257,7 +257,7 @@ const formatSvg = () => {
     <text x="${cx}" y="${fy+12.9}" text-anchor="middle" fill="#111">24 × 36 mm</text>
     <text x="${cx-25.25}" y="${fy+12.9}" text-anchor="middle" fill="#fff" font-size="2.2">Cospan</text>
     <text x="${cx+25.25}" y="${fy+12.9}" text-anchor="middle" fill="#fff" font-size="2.2">Cospan</text>
-    ${dim(cx-32.5, cx+32.5, -10, '65 mm')}${dim(cx-18, cx+18, -4, '36 mm')}
+    ${dim(cx-32.5, cx+32.5, -10, '65 mm, 81% more image area')}${dim(cx-18, cx+18, -4, '36 mm')}
     <path d="M-2.5 ${fy} V${fy+24} M-3.5 ${fy} H-1.5 M-3.5 ${fy+24} H-1.5" stroke="#111" stroke-width=".2"/>
     <text transform="translate(-3.5 ${fy+12}) rotate(-90)" text-anchor="middle">24 mm</text>
     <rect x="0" y="${W+4}" width="3" height="3" fill="#111"/><text x="4.5" y="${W+6.6}">24 × 65 mm, Cospan panorama</text>
@@ -299,7 +299,7 @@ const V = {
       <div class="pics${p.heroPos?' crop':''}" style="${p.heroPos?`--pos:${esc(p.heroPos)}`:''}">${Array.from({length:n},(_,k)=>`<div class="rv">${pic(p,k)}</div>`).join('')}</div>
       <div class="text">${p.text.map(t=>`<p>${esc(t)}</p>`).join('')}${p.real?'':note('Placeholder project')}</div>
       ${p.facts?`<dl class="facts">${p.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
-      ${p.sections?`<div class="text cs">${p.sections.map(s=>`<h2>${esc(s.h)}</h2>${s.p.map(t=>`<p>${esc(t)}</p>`).join('')}${s.timeline?`<ol class="tl">${s.timeline.map(([d,h,t])=>`<li><time>${esc(d)}</time><strong>${esc(h)}</strong><span>${esc(t)}</span></li>`).join('')}</ol>`:''}${s.diagram==='format'?`<figure class="fig" style="--cols:1">${formatSvg()}<figcaption>The Cospan frame against a standard 35mm frame, to scale. The extra width comes from the same film.</figcaption></figure>`:''}${[s.fig,...(s.figs||[])].filter(Boolean).map(f=>figHtml(p,f)).join('')}`).join('')}</div>`:''}
+      ${p.sections?`<div class="text cs">${p.sections.map(s=>`<h2>${esc(s.h)}</h2>${s.p.map(t=>`<p>${esc(t)}</p>`).join('')}${s.timeline?`<ol class="tl">${s.timeline.map(([d,h,t])=>`<li><time>${esc(d)}</time><strong>${esc(h)}</strong><span>${esc(t)}</span></li>`).join('')}</ol>`:''}${s.diagram==='format'?`<figure class="fig" style="--cols:1">${formatSvg()}<figcaption>The Cospan frame against a standard 35mm frame, to scale. At 1,560 mm² against 864 mm², it has 81% more image area on the same film.</figcaption></figure>`:''}${[s.fig,...(s.figs||[])].filter(Boolean).map(f=>figHtml(p,f)).join('')}`).join('')}</div>`:''}
       ${p.credit?`<p class="credit">${esc(p.credit)}</p>`:''}
       ${list.length>1?`<nav class="pager" aria-label="Projects in ${esc(catName(cat))}"><a href="#${prev.slug}">Previous</a><a href="#${next.slug}">Next</a></nav>`:''}</article>`;
   },
