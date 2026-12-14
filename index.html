@@ -66,19 +66,24 @@ main:focus{outline:none}
   .rv{opacity:1;transform:none;transition:none}
 }
 
-/* Home: one big image */
-.hero figure{margin:0}
-.hero figcaption{margin-top:8px;color:var(--muted)}
-.hero img,.hero svg{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 2*var(--pad) - 30px);max-height:calc(100dvh - 2*var(--pad) - 30px)}
-@media (max-width:760px){.hero img,.hero svg{max-height:70vh}}
+/* Home: selected projects side by side, large images */
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:48px var(--pad)}
+.home figure{margin:0}
+.home .pic{overflow:hidden;background:var(--ph)}
+.home img,.home svg{aspect-ratio:4/5;object-fit:cover;object-position:var(--pos,50% 50%);max-height:calc(100vh - 2*var(--pad) - 52px);max-height:calc(100dvh - 2*var(--pad) - 52px);transition:transform .5s ease,opacity .3s ease}
+.home a:hover img,.home a:hover svg{transform:scale(1.02);opacity:.9}
+.home a:hover{color:var(--ink)}
+.home figcaption{margin-top:8px}
+.home figcaption span{color:var(--muted)}
 
 /* Projects (categories) and category lists: image tiles with heading above */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:40px var(--pad)}
 .tile a{display:block}
 .tile h2{font-weight:700;margin-bottom:8px}
 .tile .pic{overflow:hidden;background:var(--ph)}
-.tile .pic svg{transition:transform .5s ease,opacity .3s ease}
-.tile a:hover .pic svg{transform:scale(1.03);opacity:.85}
+.tile .pic img{aspect-ratio:4/3;object-fit:cover;object-position:var(--pos,50% 50%)}
+.tile .pic svg,.tile .pic img{transition:transform .5s ease,opacity .3s ease}
+.tile a:hover .pic svg,.tile a:hover .pic img{transform:scale(1.03);opacity:.85}
 .tile a:hover{color:var(--ink)}
 .tile .yr{color:var(--muted);font-weight:400}
 
@@ -185,7 +190,7 @@ const PROJECTS = [
    ],
    credit:"Photography: Nuno Rissanen, except where noted."},
   {slug:"cospan", title:"Cospan, a mechanical 35mm panoramic camera", cat:"photography", client:"Personal project", year:"2024",
-   shape:"camera", real:true, images:[""],
+   shape:"camera", real:true, images:[""], cover:"images/cospan/prototype-1.jpg", coverPos:"50% 62%",
    text:["Cospan is a fully mechanical, handmade panoramic camera that shoots 24x65 mm frames on ordinary 35mm film. I built it around the stripped metal body of a 1970s Cosina SLR and a Schneider Super-Angulon 47 mm lens, and did every step myself, from research and CAD to machining, laser cutting and 3D printing."],
    facts:[["Role","Research, design, CAD, machining, laser cutting, 3D printing, assembly"],["Timeline","2022 to July 2024, most of the work in spring 2024"],["Materials","Machined aluminium, MJF nylon, 3D-printed stainless steel, laser-cut leatherette"],["Process","Reverse engineering, FDM and MJF prototypes, manual machining"],["Outcome","A working camera with no light leaks and very sharp negatives, field-tested in Norway"]],
    sections:[
@@ -212,7 +217,8 @@ const PROJECTS = [
   {slug:"stool-concept", title:"Stool, early concept", cat:"concepts", client:"Personal", year:"2022", shape:"stool",
    text:["Short project description goes here."]}
 ];
-const HOME = {project:"nikon-soft-release"}; // the big image on the front page
+// Projects shown on the front page, in this order. Leave empty to show every project marked real:true.
+const HOME = {projects:["nikon-soft-release","cospan"]};
 const CONTACT = [
   ["Nuno Rissanen","Industrial designer","Helsinki, Finland"],
   ['<a href="mailto:hello@example.com">hello@example.com</a>','+358 00 000 0000'],
@@ -265,6 +271,10 @@ const formatSvg = () => {
   </svg>`;
 };
 const figHtml = (p, f) => `<figure class="fig${f.ratio?' fixed':''}" style="--cols:${f.cols}${f.ratio?`;--ratio:${f.ratio}`:''}">${f.imgs.map(src=>`<div class="rv">${src.startsWith('ph:')?phFig(src.slice(3),f.pano):`<img src="${esc(src)}" alt="${esc(p.title)}" loading="lazy">`}</div>`).join('')}${f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:''}</figure>`;
+// Cover image for the front page and tiles: p.cover if set, else the first project image, else the drawing.
+const coverPic = p => p.cover
+  ? `<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" style="--pos:${esc(p.coverPos||'50% 50%')}">`
+  : (p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="${esc(p.title)}" loading="lazy" style="--pos:${esc(p.heroPos||'50% 50%')}">` : pic(p));
 const catName = slug => (CATEGORIES.find(c => c.slug === slug)||{}).name || '';
 const note = t => PLACEHOLDER ? `<span class="ph-note">${t}</span>` : '';
 
@@ -274,20 +284,23 @@ catNav.innerHTML = CATEGORIES.map(c => `<h2><a href="#${c.slug}">${esc(c.name)}<
 
 const V = {
   home(){
-    const p = PROJECTS.find(x => x.slug === HOME.project) || PROJECTS[0];
-    return `<section class="hero rv"><a href="#${p.slug}"><figure>${pic(p)}<figcaption>${esc(p.title)}, ${esc(p.year)}</figcaption></figure></a></section>`;
+    const list = (HOME.projects||[]).length
+      ? HOME.projects.map(s => PROJECTS.find(x => x.slug === s)).filter(Boolean)
+      : PROJECTS.filter(x => x.real);
+    return `<ul class="home">${list.map((p,i) =>
+      `<li class="rv" style="--d:${i*120}ms"><a href="#${p.slug}"><figure><div class="pic">${coverPic(p)}</div><figcaption>${esc(p.title)} <span>${esc(p.year)}</span></figcaption></figure></a></li>`).join('')}</ul>`;
   },
   projects(){
     return `<ul class="tiles">${CATEGORIES.map(c => {
       const first = PROJECTS.find(p => p.cat === c.slug);
-      return `<li class="tile rv"><a href="#${c.slug}"><h2>${esc(c.name)}</h2><div class="pic">${first ? pic(first) : draw('', c.name)}</div></a></li>`;
+      return `<li class="tile rv"><a href="#${c.slug}"><h2>${esc(c.name)}</h2><div class="pic">${first ? coverPic(first) : draw('', c.name)}</div></a></li>`;
     }).join('')}</ul>`;
   },
   category(slug){
     const list = PROJECTS.filter(p => p.cat === slug);
     if (!catName(slug)) return V.notfound();
     return `<ul class="tiles">${list.map(p =>
-      `<li class="tile rv"><a href="#${p.slug}"><h2>${esc(p.title)} <span class="yr">${esc(p.year)}</span></h2><div class="pic">${pic(p)}</div></a></li>`).join('')}</ul>`;
+      `<li class="tile rv"><a href="#${p.slug}"><h2>${esc(p.title)} <span class="yr">${esc(p.year)}</span></h2><div class="pic">${coverPic(p)}</div></a></li>`).join('')}</ul>`;
   },
   project(cat, slug){
     const list = PROJECTS.filter(p => p.cat === cat);
