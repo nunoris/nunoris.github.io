@@ -42,6 +42,7 @@ img,svg{display:block;width:100%;height:auto}
 .brand span{display:block;font-weight:400}
 .nav h2{font-weight:700;line-height:1.55}
 .nav .sub h2{font-weight:400}
+.nav .sub .in{padding-left:1em}
 .nav .sub{margin-bottom:18px}
 .nav a[aria-current="page"]{color:var(--muted)}
 .nav .sub[hidden]{display:none}
@@ -141,6 +142,7 @@ main:focus{outline:none}
   .site{grid-template-columns:1fr}
   .side{position:static;margin-bottom:30px}
   .nav{display:flex;flex-wrap:wrap;gap:0 16px}
+  .nav .sub .in{padding-left:0}
   .nav .sub{flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 14px;margin-bottom:6px}
   .brand{margin-bottom:16px}
 }
@@ -280,7 +282,7 @@ const note = t => PLACEHOLDER ? `<span class="ph-note">${t}</span>` : '';
 
 const main = document.getElementById('main');
 const catNav = document.getElementById('catNav');
-catNav.innerHTML = CATEGORIES.map(c => `<h2><a href="#${c.slug}">${esc(c.name)}</a></h2>`).join('');
+catNav.innerHTML = CATEGORIES.map(c => `<h2><a href="#${c.slug}">${esc(c.name)}</a></h2>` + (c.slug === 'tools' ? '<h2 class="in"><a href="slicer/">Slicer</a></h2>' : '')).join('');
 
 const V = {
   home(){
