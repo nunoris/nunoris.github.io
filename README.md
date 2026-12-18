@@ -14,7 +14,7 @@ Navigation uses hash routes, so every page has its own shareable link:
 
 | Route | Content |
 | --- | --- |
-| `#` (front page) | Selected projects (`HOME.projects`) as large images, including the Slicer and Glass lathe tools |
+| `#` (front page) | Selected projects (`HOME.projects`) as large images |
 | `#projects` | Project categories |
 | `#<category>` | Projects in one category, e.g. `#furniture` |
 | `#<project>` | A single project with images, text and prev/next links, e.g. `#lounge-chair` |
