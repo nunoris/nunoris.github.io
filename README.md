@@ -14,7 +14,7 @@ Navigation uses hash routes, so every page has its own shareable link:
 
 | Route | Content |
 | --- | --- |
-| `#` (front page) | Large image of a featured project |
+| `#` (front page) | Selected projects (`HOME.projects`) as large images, including the Slicer and Glass lathe tools |
 | `#projects` | Project categories |
 | `#<category>` | Projects in one category, e.g. `#furniture` |
 | `#<project>` | A single project with images, text and prev/next links, e.g. `#lounge-chair` |
@@ -32,7 +32,7 @@ All content is in the **DATA block** near the bottom of `index.html`, marked `DA
 
 - `CATEGORIES` — category slugs and display names.
 - `PROJECTS` — one entry per project: `slug`, `title`, `cat` (category slug), `client`, `year`, `text` (list of paragraphs). Add `images: ["images/name-1.jpg", ...]` to use real photos; until then a placeholder drawing (`shape`) is shown.
-- `HOME` — which project is featured on the front page.
+- `HOME` — which projects are shown on the front page, in order. A project with `href` (the web tools) links to that page instead of a case study.
 - `CONTACT` and `ABOUT` — contact lines and bio paragraphs.
 - `PLACEHOLDER` — set to `false` once the content is real, to hide the placeholder notes.
 

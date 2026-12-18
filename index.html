@@ -214,13 +214,18 @@ const PROJECTS = [
    text:["Short project description goes here."]},
   {slug:"kitchen-kettle", title:"Kitchen kettle", cat:"household", client:"Concept", year:"2024", shape:"kettle",
    text:["Short project description goes here."]},
+  // href: the project is a separate page (a web tool); its links open that page instead of a case study.
+  {slug:"slicer", title:"Slicer, a vase mode slicer for 3D printing", cat:"tools", client:"Own tool", year:"2026", real:true,
+   href:"slicer/", cover:"images/tools/slicer.jpg", coverPos:"44% 50%", text:[]},
+  {slug:"glass-lathe", title:"Glass lathe, a drinking glass modeller", cat:"tools", client:"Own tool", year:"2026", real:true,
+   href:"glass/", cover:"images/tools/glass.jpg", coverPos:"44% 50%", text:[]},
   {slug:"hand-tool-grip", title:"Hand tool grip", cat:"tools", client:"Client name", year:"2023", shape:"tool",
    text:["Short project description goes here."]},
   {slug:"stool-concept", title:"Stool, early concept", cat:"concepts", client:"Personal", year:"2022", shape:"stool",
    text:["Short project description goes here."]}
 ];
 // Projects shown on the front page, in this order. Leave empty to show every project marked real:true.
-const HOME = {projects:["nikon-soft-release","cospan"]};
+const HOME = {projects:["nikon-soft-release","cospan","slicer","glass-lathe"]};
 const CONTACT = [
   ["Nuno Rissanen","Industrial designer","Helsinki, Finland"],
   ['<a href="mailto:hello@example.com">hello@example.com</a>','+358 00 000 0000'],
@@ -277,6 +282,7 @@ const figHtml = (p, f) => `<figure class="fig${f.ratio?' fixed':''}" style="--co
 const coverPic = p => p.cover
   ? `<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" style="--pos:${esc(p.coverPos||'50% 50%')}">`
   : (p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="${esc(p.title)}" loading="lazy" style="--pos:${esc(p.heroPos||'50% 50%')}">` : pic(p));
+const link = p => p.href || '#' + p.slug;
 const catName = slug => (CATEGORIES.find(c => c.slug === slug)||{}).name || '';
 const note = t => PLACEHOLDER ? `<span class="ph-note">${t}</span>` : '';
 
@@ -290,7 +296,7 @@ const V = {
       ? HOME.projects.map(s => PROJECTS.find(x => x.slug === s)).filter(Boolean)
       : PROJECTS.filter(x => x.real);
     return `<ul class="home">${list.map((p,i) =>
-      `<li class="rv" style="--d:${i*120}ms"><a href="#${p.slug}"><figure><div class="pic">${coverPic(p)}</div><figcaption>${esc(p.title)} <span>${esc(p.year)}</span></figcaption></figure></a></li>`).join('')}</ul>`;
+      `<li class="rv" style="--d:${i*120}ms"><a href="${esc(link(p))}"><figure><div class="pic">${coverPic(p)}</div><figcaption>${esc(p.title)} <span>${esc(p.year)}</span></figcaption></figure></a></li>`).join('')}</ul>`;
   },
   projects(){
     return `<ul class="tiles">${CATEGORIES.map(c => {
@@ -302,7 +308,7 @@ const V = {
     const list = PROJECTS.filter(p => p.cat === slug);
     if (!catName(slug)) return V.notfound();
     return `<ul class="tiles">${list.map(p =>
-      `<li class="tile rv"><a href="#${p.slug}"><h2>${esc(p.title)} <span class="yr">${esc(p.year)}</span></h2><div class="pic">${coverPic(p)}</div></a></li>`).join('')}</ul>`;
+      `<li class="tile rv"><a href="${esc(link(p))}"><h2>${esc(p.title)} <span class="yr">${esc(p.year)}</span></h2><div class="pic">${coverPic(p)}</div></a></li>`).join('')}</ul>`;
   },
   project(cat, slug){
     const list = PROJECTS.filter(p => p.cat === cat);
@@ -316,16 +322,16 @@ const V = {
       ${p.facts?`<dl class="facts">${p.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
       ${p.sections?`<div class="text cs">${p.sections.map(s=>`<h2>${esc(s.h)}</h2>${s.p.map(t=>`<p>${esc(t)}</p>`).join('')}${s.timeline?`<ol class="tl">${s.timeline.map(([d,h,t])=>`<li><time>${esc(d)}</time><strong>${esc(h)}</strong><span>${esc(t)}</span></li>`).join('')}</ol>`:''}${s.diagram==='format'?`<figure class="fig" style="--cols:1">${formatSvg()}<figcaption>The Cospan frame against a standard 35mm frame, to scale. At 1,560 mm² against 864 mm², it has 81% more image area on the same film.</figcaption></figure>`:''}${[s.fig,...(s.figs||[])].filter(Boolean).map(f=>figHtml(p,f)).join('')}`).join('')}</div>`:''}
       ${p.credit?`<p class="credit">${esc(p.credit)}</p>`:''}
-      ${list.length>1?`<nav class="pager" aria-label="Projects in ${esc(catName(cat))}"><a href="#${prev.slug}">Previous</a><a href="#${next.slug}">Next</a></nav>`:''}</article>`;
+      ${list.length>1?`<nav class="pager" aria-label="Projects in ${esc(catName(cat))}"><a href="${esc(link(prev))}">Previous</a><a href="${esc(link(next))}">Next</a></nav>`:''}</article>`;
   },
   index(){
     const rows = [];
-    PROJECTS.forEach(p => { rows.push({name:p.title, p}); if (p.client && !/^(concept|personal|studio project|client name|own product)$/i.test(p.client)) rows.push({name:p.client, p}); });
+    PROJECTS.forEach(p => { rows.push({name:p.title, p}); if (p.client && !/^(concept|personal|studio project|client name|own product|own tool)$/i.test(p.client)) rows.push({name:p.client, p}); });
     rows.sort((a,b) => a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
     const groups = {};
     for (const r of rows) (groups[r.name[0].toUpperCase()] ||= []).push(r);
     return `<ul class="index">${Object.entries(groups).map(([L,g]) => `<li class="group"><p class="letter">${esc(L)}</p><ul>${g.map(r =>
-      `<li><a href="#${r.p.slug}" data-peek="${esc(r.p.slug)}">${esc(r.name)}</a> <span class="cat">${esc(catName(r.p.cat))}</span></li>`).join('')}</ul></li>`).join('')}</ul>`;
+      `<li><a href="${esc(link(r.p))}" data-peek="${esc(r.p.slug)}">${esc(r.name)}</a> <span class="cat">${esc(catName(r.p.cat))}</span></li>`).join('')}</ul></li>`).join('')}</ul>`;
   },
   contact(){
     return `<section class="plain">${CONTACT.map(b=>`<div class="block">${b.map(l=>`<p>${l}</p>`).join('')}</div>`).join('')}${note('Placeholder email, phone and profile links')}</section>`;
@@ -374,7 +380,7 @@ main.addEventListener('mouseover', e => {
   if (!a || !fine.matches) return;
   if (a.dataset.peek !== current){
     const p = PROJECTS.find(x => x.slug === a.dataset.peek);
-    if (p){ peek.innerHTML = pic(p); current = p.slug; }
+    if (p){ peek.innerHTML = p.cover ? `<img src="${esc(p.cover)}" alt="">` : pic(p); current = p.slug; }
   }
   if (!peek.classList.contains('on')){ px = mx = e.clientX; py = my = e.clientY; tick(); }
   peek.classList.add('on');
@@ -403,6 +409,7 @@ function render(){
   if (!t || t === 'home'){ html = V.home(); here = '#home'; }
   else if (t === 'projects'){ html = V.projects(); title = 'Projects'; }
   else if (isCat){ html = V.category(t); title = catName(t); }
+  else if (proj && proj.href){ location.replace(proj.href); return; }
   else if (proj){ html = V.project(proj.cat, proj.slug); title = proj.title; here = '#' + proj.cat; }
   else if (['index','contact','about'].includes(t)){ html = V[t](); title = t[0].toUpperCase() + t.slice(1); }
   else html = V.notfound();
