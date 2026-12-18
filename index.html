@@ -282,7 +282,7 @@ const note = t => PLACEHOLDER ? `<span class="ph-note">${t}</span>` : '';
 
 const main = document.getElementById('main');
 const catNav = document.getElementById('catNav');
-catNav.innerHTML = CATEGORIES.map(c => `<h2><a href="#${c.slug}">${esc(c.name)}</a></h2>` + (c.slug === 'tools' ? '<h2 class="in"><a href="slicer/">Slicer</a></h2>' : '')).join('');
+catNav.innerHTML = CATEGORIES.map(c => `<h2><a href="#${c.slug}">${esc(c.name)}</a></h2>` + (c.slug === 'tools' ? '<h2 class="in"><a href="slicer/">Slicer</a></h2><h2 class="in"><a href="glass/">Glass lathe</a></h2>' : '')).join('');
 
 const V = {
   home(){

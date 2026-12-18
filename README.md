@@ -20,6 +20,7 @@ Navigation uses hash routes, so every page has its own shareable link:
 | `#<project>` | A single project with images, text and prev/next links, e.g. `#lounge-chair` |
 | `#index` | Flat A–Z list of all projects, with an image preview on hover |
 | `slicer/` | Vase mode slicer, a separate single-file tool in `slicer/index.html`, linked under Tools. Printer data from OrcaSlicer profiles |
+| `glass/` | Lasisorvi, a drinking glass modeller in `glass/index.html` (Finnish), linked under Tools. `sketchA.webp` and `sketchB.webp` hold the sketch sheets used as starting shapes |
 | `#contact` | Contact details and social links |
 | `#about` | Portrait and a short bio |
 
